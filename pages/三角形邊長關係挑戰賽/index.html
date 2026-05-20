@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三角形邊長關係挑戰賽</title>
+    <!-- 引入 Tailwind CSS 用於現代化排版與美化 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 提升中文字體質感 -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome 圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Canvas-Confetti 碎紙慶祝效果庫，用於第一名時的華麗視覺反饋 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+
+        /* 縮放動畫 */
+        .pulse-btn {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.03);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 抖動動畫 */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-6px);
+            }
+
+            75% {
+                transform: translateX(6px);
+            }
+        }
+
+        .animate-shake {
+            animation: shake 0.2s ease-in-out 2;
+        }
+
+        /* 答對答錯全螢幕背景漸變過渡效果 */
+        .transition-bg {
+            transition: background-color 0.5s ease;
+        }
+
+        /* 土撥鼠專屬：極高速驚恐發抖物理動畫 */
+        @keyframes shiver {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-1.5px, 1.5px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(1.5px, -1.5px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(-2px, -1px) rotate(-0.5deg);
+            }
+
+            40% {
+                transform: translate(2px, 2px) rotate(0.5deg);
+            }
+
+            50% {
+                transform: translate(-1.5px, 2px) rotate(-1deg);
+            }
+
+            60% {
+                transform: translate(1.5px, -2px) rotate(1deg);
+            }
+
+            70% {
+                transform: translate(-2px, 1.5px) rotate(-0.5deg);
+            }
+
+            80% {
+                transform: translate(2px, -1.5px) rotate(0.5deg);
+            }
+
+            90% {
+                transform: translate(-1.5px, -1.5px) rotate(-1deg);
+            }
+        }
+
+        .animate-shiver {
+            animation: shiver 0.15s infinite linear;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 transition-bg min-h-screen flex items-center justify-center p-4">
+
+    <!-- 遊戲主容器 -->
+    <main id="game-container"
+        class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 transition-all duration-300 transform">
+
+        <!-- ================= 開始畫面 ================= -->
+        <section id="start-screen" class="flex flex-col items-center justify-center py-6 text-center animate-fade-in">
+            <div
+                class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4 text-indigo-600 text-3xl shadow-inner animate-bounce">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-wide mb-6">
+                三角形邊長關係挑戰賽
+            </h1>
+
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 mb-6 text-left max-w-md w-full">
+                <h3 class="font-bold text-indigo-900 mb-1 flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-circle-info"></i> 遊戲規則與定理複習
+                </h3>
+                <p class="text-slate-600 text-xs leading-relaxed">
+                    在幾何學中，組成三角形的關鍵條件為：<br>
+                    <span class="font-bold text-indigo-700">「任意兩邊長度之和大於第三邊」</span>。<br>
+                    如果給定的三組數據滿足此條件，則可形成三角形！
+                </p>
+            </div>
+
+            <!-- 輸入班級與座號欄位 -->
+            <div class="mb-5 w-full max-w-sm text-left">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-class"
+                            class="text-xs font-bold text-slate-400 block mb-1.5 text-center">班級</label>
+                        <input type="text" id="input-class"
+                            class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 transition-all text-center text-lg font-black text-slate-800 tracking-wider placeholder-slate-300"
+                            placeholder="例如：801" maxLength="10">
+                    </div>
+                    <div>
+                        <label for="input-seat"
+                            class="text-xs font-bold text-slate-400 block mb-1.5 text-center">座號</label>
+                        <input type="text" id="input-seat"
+                            class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-600 transition-all text-center text-lg font-black text-slate-800 tracking-wider placeholder-slate-300"
+                            placeholder="例如：12" maxLength="10">
+                    </div>
+                </div>
+                <p id="info-warning" class="text-xs text-rose-500 mt-2 hidden font-bold text-center">
+                    <i class="fa-solid fa-triangle-exclamation"></i> 請輸入完整的班級與座號才能開始挑戰！
+                </p>
+            </div>
+
+            <!-- 時間上限設定按鈕列 -->
+            <div class="mb-6 w-full max-w-xs text-center">
+                <span class="text-xs font-bold text-slate-400 block mb-2">設定作答時間上限</span>
+                <div class="grid grid-cols-4 gap-2" id="time-limit-selector">
+                    <button type="button" data-time="3000"
+                        class="time-btn py-2 text-sm font-extrabold rounded-xl border border-indigo-200 bg-white text-indigo-600 hover:bg-indigo-50 transition-colors">3s</button>
+                    <button type="button" data-time="5000"
+                        class="time-btn py-2 text-sm font-extrabold rounded-xl border border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">5s</button>
+                    <button type="button" data-time="7000"
+                        class="time-btn py-2 text-sm font-extrabold rounded-xl border border-indigo-200 bg-white text-indigo-600 hover:bg-indigo-50 transition-colors">7s</button>
+                    <button type="button" data-time="10000"
+                        class="time-btn py-2 text-sm font-extrabold rounded-xl border border-indigo-200 bg-white text-indigo-600 hover:bg-indigo-50 transition-colors">10s</button>
+                </div>
+            </div>
+
+            <!-- 智慧重構按鈕操作列 -->
+            <div class="w-full max-w-xl flex flex-col gap-3">
+                <!-- 第一列：開始挑戰（單獨大按鈕） -->
+                <button id="btn-start"
+                    class="pulse-btn w-full py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                    <span>開始挑戰</span>
+                    <i class="fa-solid fa-play"></i>
+                </button>
+
+                <!-- 第二列：四個按鈕並排為一列 -->
+                <div class="grid grid-cols-4 gap-2 w-full">
+                    <button id="btn-export-data"
+                        class="py-3 px-1.5 bg-teal-500 hover:bg-teal-600 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md hover:shadow-lg transition-all flex flex-col md:flex-row items-center justify-center gap-1">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>匯出</span>
+                    </button>
+                    <button id="btn-import-data"
+                        class="py-3 px-1.5 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md hover:shadow-lg transition-all flex flex-col md:flex-row items-center justify-center gap-1">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>匯入</span>
+                    </button>
+                    <button id="btn-show-leaderboard"
+                        class="py-3 px-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md hover:shadow-lg transition-all flex flex-col md:flex-row items-center justify-center gap-1">
+                        <i class="fa-solid fa-trophy animate-pulse"></i>
+                        <span>排行榜</span>
+                    </button>
+                    <button id="btn-clear-leaderboard"
+                        class="py-3 px-1.5 bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm rounded-2xl shadow-sm transition-all flex flex-col md:flex-row items-center justify-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>清除資料</span>
+                    </button>
+                </div>
+                <!-- 隱藏的檔案上傳點 -->
+                <input type="file" id="import-file-input" class="hidden" accept=".json">
+            </div>
+        </section>
+
+        <!-- ================= 準備倒數畫面 ================= -->
+        <section id="countdown-screen" class="hidden flex flex-col items-center justify-center py-16 text-center">
+            <div class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-6">挑戰即將開始</div>
+            <div id="countdown-number"
+                class="text-9xl font-black text-indigo-600 transition-all duration-300 transform scale-100">3</div>
+            <p class="text-slate-400 font-bold text-sm mt-8">準備好你的大腦，倒數結束立刻開始！</p>
+        </section>
+
+        <!-- ================= 遊戲進行畫面 ================= -->
+        <section id="game-screen" class="hidden">
+            <!-- 第一列：進度與對錯統計、倒數計時條 -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="current-question-indicator"
+                        class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                        第 1 / 10 題
+                    </span>
+                    <!-- 顯示目前作答者班級與座號 -->
+                    <span id="player-badge"
+                        class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">
+                        班級座號: --
+                    </span>
+                    <div class="flex gap-3 text-sm font-bold">
+                        <span class="text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check"></i> <span id="stat-correct">0</span>
+                        </span>
+                        <span class="text-rose-600 bg-rose-50 px-3 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-circle-xmark"></i> <span id="stat-incorrect">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 視覺化整體進度條 -->
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+                    <div id="overall-progress-bar" class="bg-indigo-600 h-full transition-all duration-300"
+                        style="width: 10%;"></div>
+                </div>
+
+                <!-- 倒數計時條 -->
+                <div class="relative w-full bg-slate-100 h-3 rounded-full overflow-hidden shadow-inner">
+                    <div id="timer-bar"
+                        class="bg-gradient-to-r from-amber-500 to-rose-500 h-full w-full transition-all duration-100 ease-linear">
+                    </div>
+                    <span id="timer-text"
+                        class="absolute inset-0 flex items-center justify-center text-[10px] font-black text-slate-700">5.0s</span>
+                </div>
+            </div>
+
+            <!-- 第二列：顯示3個數值 -->
+            <div class="bg-slate-50 border border-slate-100 rounded-3xl p-6 mb-8 text-center shadow-inner">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">給定邊長長度</p>
+                <div class="grid grid-cols-3 gap-4">
+                    <!-- 邊 A -->
+                    <div
+                        class="flex flex-col items-center bg-white py-6 px-4 rounded-2xl shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-slate-400 mb-2">邊 A</span>
+                        <span id="val-a"
+                            class="text-5xl md:text-7xl font-black text-indigo-600 tracking-tight">--</span>
+                    </div>
+                    <!-- 邊 B -->
+                    <div
+                        class="flex flex-col items-center bg-white py-6 px-4 rounded-2xl shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-slate-400 mb-2">邊 B</span>
+                        <span id="val-b"
+                            class="text-5xl md:text-7xl font-black text-indigo-600 tracking-tight">--</span>
+                    </div>
+                    <!-- 邊 C -->
+                    <div
+                        class="flex flex-col items-center bg-white py-6 px-4 rounded-2xl shadow-sm border border-slate-100">
+                        <span class="text-xs font-bold text-slate-400 mb-2">邊 C</span>
+                        <span id="val-c"
+                            class="text-5xl md:text-7xl font-black text-indigo-600 tracking-tight">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三列：作答按鈕 (精美手繪向量土撥鼠。按鈕 py-1 px-1，土撥鼠圖像放大至 w-36 md:w-48，並增加嘲笑 gopher-mock 狀態) -->
+            <div id="buttons-container" class="flex gap-4">
+                <!-- 圈 按鈕（可以形成） -->
+                <button id="btn-circle"
+                    class="flex-1 py-1 px-1 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 rounded-3xl border-4 border-emerald-300 shadow-md hover:shadow-emerald-100 transition-all duration-150 flex items-center justify-center overflow-hidden">
+                    <!-- 1. 驚恐發抖 綠圈圈 土撥鼠 (初始) -->
+                    <div class="gopher-normal flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48 animate-shiver" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞與草叢 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 土撥鼠身體 -->
+                            <path d="M 40 145 C 40 60, 110 60, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="125" rx="22" ry="20" fill="#fef3c7" />
+                            <!-- 左右耳朵 -->
+                            <ellipse cx="52" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="52" cy="74" rx="6" ry="8" fill="#fca5a5" />
+                            <ellipse cx="98" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="98" cy="74" rx="6" ry="8" fill="#fca5a5" />
+                            <!-- 驚恐腮紅與兩滴汗水 -->
+                            <circle cx="54" cy="105" r="4" fill="#fca5a5" opacity="0.6" />
+                            <circle cx="96" cy="105" r="4" fill="#fca5a5" opacity="0.6" />
+                            <path
+                                d="M 112 85 C 112 81, 115 78, 115 78 C 115 78, 118 81, 118 85 C 118 89, 112 89, 112 85 Z"
+                                fill="#60a5fa" />
+                            <path d="M 35 90 C 35 86, 38 83, 38 83 C 38 83, 41 86, 41 90 C 41 94, 35 94, 35 90 Z"
+                                fill="#60a5fa" />
+                            <!-- 嘴唇與發抖門牙 -->
+                            <ellipse cx="75" cy="104" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="98" rx="5" ry="3.5" fill="#1e293b" />
+                            <rect x="71" y="106" width="3" height="5" fill="white" />
+                            <rect x="76" y="106" width="3" height="5" fill="white" stroke="#94a3b8"
+                                stroke-width="0.5" />
+                            <!-- 發抖 squiggly 嘴巴線條 -->
+                            <path d="M 64 114 Q 70 110 75 114 Q 80 118 86 114" stroke="#1e293b" stroke-width="2.5"
+                                fill="none" stroke-linecap="round" />
+                            <!-- 恐懼張大眼睛 -->
+                            <circle cx="62" cy="88" r="7" fill="white" stroke="#1e293b" stroke-width="1.5" />
+                            <circle cx="62" cy="88" r="2.5" fill="#1e293b" />
+                            <circle cx="88" cy="88" r="7" fill="white" stroke="#1e293b" stroke-width="1.5" />
+                            <circle cx="88" cy="88" r="2.5" fill="#1e293b" />
+                            <!-- 發抖起伏眉毛 -->
+                            <path d="M 52 77 Q 62 72 69 79" stroke="#1e293b" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <path d="M 81 79 Q 88 72 98 77" stroke="#1e293b" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <!-- 手持圈圈牌子 -->
+                            <path d="M 98 115 Q 112 105 116 110" stroke="#b45309" stroke-width="10"
+                                stroke-linecap="round" fill="none" />
+                            <rect x="110" y="85" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(-10, 113, 110)" />
+                            <circle cx="118" cy="70" r="18" fill="#10b981" stroke="#047857" stroke-width="3" />
+                            <circle cx="118" cy="70" r="9" fill="none" stroke="white" stroke-width="4" />
+                            <!-- 遮罩小草 -->
+                            <path d="M 33 138 L 38 126 L 43 139 L 48 130 L 53 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                            <path d="M 95 138 L 100 126 L 105 139 L 110 130 L 115 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                        </svg>
+                    </div>
+                    <!-- 2. 挨打狀態：被打矮、紅腫包、大星星與歪斜牌子 -->
+                    <div class="gopher-hit hidden flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 挨揍縮扁身體 -->
+                            <path d="M 40 145 C 40 85, 110 85, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="135" rx="22" ry="15" fill="#fef3c7" />
+                            <!-- 垂耳朵 -->
+                            <ellipse cx="52" cy="99" rx="10" ry="12" fill="#92400e" transform="rotate(-20, 52, 99)" />
+                            <ellipse cx="98" cy="99" rx="10" ry="12" fill="#92400e" transform="rotate(20, 98, 99)" />
+                            <ellipse cx="75" cy="120" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="115" rx="6" ry="4" fill="#1e293b" />
+                            <!-- 暈倒叉叉眼 -->
+                            <path d="M 57 103 L 67 113 M 67 103 L 57 113" stroke="#451a03" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M 83 103 L 93 113 M 93 103 L 83 113" stroke="#451a03" stroke-width="3"
+                                stroke-linecap="round" />
+                            <!-- 悲慘哀鳴嘴 -->
+                            <path d="M 70 126 Q 75 120 80 126 Q 85 120 90 126" stroke="#451a03" stroke-width="2.5"
+                                fill="none" stroke-linecap="round" />
+                            <!-- 頭上腫大紅包包 -->
+                            <path d="M 68 85 Q 75 66 82 85 Z" fill="#ef4444" />
+                            <!-- 繃帶 -->
+                            <path d="M 70 78 L 80 78 M 75 73 L 75 83" stroke="#fef08a" stroke-width="3"
+                                stroke-linecap="round" />
+                            <!-- 冒星星 -->
+                            <polygon points="55,62 57,66 61,66 58,69 59,73 55,71 51,73 52,69 49,66 53,66"
+                                fill="#f59e0b" />
+                            <polygon points="95,62 97,66 101,66 98,69 99,73 95,71 91,73 92,69 89,66 93,66"
+                                fill="#f59e0b" />
+                            <polygon points="75,50 77,54 81,54 78,57 79,61 75,59 71,61 72,57 69,54 73,54"
+                                fill="#f59e0b" />
+                            <!-- 打歪垂落的牌子 -->
+                            <path d="M 98 120 Q 106 122 108 116" stroke="#b45309" stroke-width="10"
+                                stroke-linecap="round" fill="none" />
+                            <rect x="110" y="105" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(-40, 113, 110)" />
+                            <circle cx="125" cy="90" r="18" fill="#10b981" stroke="#047857" stroke-width="3"
+                                opacity="0.7" />
+                            <circle cx="125" cy="90" r="9" fill="none" stroke="white" stroke-width="4" opacity="0.7" />
+                        </svg>
+                    </div>
+                    <!-- 3. 頑皮嘲笑狀態：瞇瞇眼、開口大笑、吐舌頭 (當另一鈕被打時顯示) -->
+                    <div class="gopher-mock hidden flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 土撥鼠身體 -->
+                            <path d="M 40 145 C 40 60, 110 60, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="125" rx="22" ry="20" fill="#fef3c7" />
+                            <!-- 左右耳朵 -->
+                            <ellipse cx="52" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="98" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <!-- 大笑紅暈 -->
+                            <circle cx="54" cy="102" r="5" fill="#ef4444" opacity="0.5" />
+                            <circle cx="96" cy="102" r="5" fill="#ef4444" opacity="0.5" />
+                            <!-- 腮幫與大笑嘴巴，頑皮吐出粉紅小舌頭 -->
+                            <ellipse cx="75" cy="100" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="95" rx="6" ry="4" fill="#1e293b" />
+                            <!-- 大笑黑色深處與小舌頭 -->
+                            <path d="M 64 104 Q 75 124 86 104 Z" fill="#451a03" />
+                            <path d="M 68 110 Q 75 125 82 110 Z" fill="#f43f5e" />
+                            <!-- 可愛門牙 -->
+                            <rect x="71" y="103" width="3" height="4" fill="white" />
+                            <rect x="76" y="103" width="3" height="4" fill="white" stroke="#94a3b8"
+                                stroke-width="0.5" />
+                            <!-- 瞇瞇嘲笑眼 -->
+                            <path d="M 54 88 Q 62 78 70 88" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"
+                                fill="none" />
+                            <path d="M 80 88 Q 88 78 96 88" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"
+                                fill="none" />
+                            <!-- 嘲笑搖晃牌子 (更傾斜俏皮) -->
+                            <path d="M 98 115 Q 112 105 116 110" stroke="#b45309" stroke-width="10"
+                                stroke-linecap="round" fill="none" />
+                            <rect x="110" y="85" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(15, 113, 110)" />
+                            <circle cx="126" cy="72" r="18" fill="#10b981" stroke="#047857" stroke-width="3" />
+                            <circle cx="126" cy="72" r="9" fill="none" stroke="white" stroke-width="4" />
+                            <!-- 遮罩小草 -->
+                            <path d="M 33 138 L 38 126 L 43 139 L 48 130 L 53 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                            <path d="M 95 138 L 100 126 L 105 139 L 110 130 L 115 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- 叉 按鈕（無法形成） -->
+                <button id="btn-cross"
+                    class="flex-1 py-1 px-1 bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 rounded-3xl border-4 border-rose-300 shadow-md hover:shadow-rose-100 transition-all duration-150 flex items-center justify-center overflow-hidden">
+                    <!-- 1. 驚恐發抖 紅叉叉 土撥鼠 (初始) -->
+                    <div class="gopher-normal flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48 animate-shiver" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 土撥鼠身體 -->
+                            <path d="M 40 145 C 40 60, 110 60, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="125" rx="22" ry="20" fill="#fef3c7" />
+                            <!-- 耳朵 -->
+                            <ellipse cx="52" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="52" cy="74" rx="6" ry="8" fill="#fca5a5" />
+                            <ellipse cx="98" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="98" cy="74" rx="6" ry="8" fill="#fca5a5" />
+                            <!-- 驚恐臉部腮紅與汗水 -->
+                            <circle cx="54" cy="105" r="4" fill="#fca5a5" opacity="0.6" />
+                            <circle cx="96" cy="105" r="4" fill="#fca5a5" opacity="0.6" />
+                            <path
+                                d="M 112 85 C 112 81, 115 78, 115 78 C 115 78, 118 81, 118 85 C 118 89, 112 89, 112 85 Z"
+                                fill="#60a5fa" />
+                            <path d="M 35 90 C 35 86, 38 83, 38 83 C 38 83, 41 86, 41 90 C 41 94, 35 94, 35 90 Z"
+                                fill="#60a5fa" />
+                            <!-- 嘴巴與發抖牙齒 -->
+                            <ellipse cx="75" cy="104" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="98" rx="5" ry="3.5" fill="#1e293b" />
+                            <rect x="71" y="106" width="3" height="5" fill="white" />
+                            <rect x="76" y="106" width="3" height="5" fill="white" stroke="#94a3b8"
+                                stroke-width="0.5" />
+                            <path d="M 64 114 Q 70 110 75 114 Q 80 118 86 114" stroke="#1e293b" stroke-width="2.5"
+                                fill="none" stroke-linecap="round" />
+                            <!-- 恐懼瞪大眼 -->
+                            <circle cx="62" cy="88" r="7" fill="white" stroke="#1e293b" stroke-width="1.5" />
+                            <circle cx="62" cy="88" r="2.5" fill="#1e293b" />
+                            <circle cx="88" cy="88" r="7" fill="white" stroke="#1e293b" stroke-width="1.5" />
+                            <circle cx="88" cy="88" r="2.5" fill="#1e293b" />
+                            <!-- 扭曲眉毛 -->
+                            <path d="M 52 77 Q 62 72 69 79" stroke="#1e293b" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <path d="M 81 79 Q 88 72 98 77" stroke="#1e293b" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <!-- 手持紅叉牌子 -->
+                            <path d="M 52 115 Q 38 105 34 110" stroke="#b45309" stroke-width="10" stroke-linecap="round"
+                                fill="none" />
+                            <rect x="34" y="85" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(10, 37, 110)" />
+                            <circle cx="32" cy="70" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" />
+                            <path d="M 26 64 L 38 76 M 38 64 L 26 76" stroke="white" stroke-width="4"
+                                stroke-linecap="round" />
+                            <!-- 小草 -->
+                            <path d="M 33 138 L 38 126 L 43 139 L 48 130 L 53 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                            <path d="M 95 138 L 100 126 L 105 139 L 110 130 L 115 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                        </svg>
+                    </div>
+                    <!-- 2. 挨打狀態：被打矮、紅腫包、大星星與歪斜叉叉牌 -->
+                    <div class="gopher-hit hidden flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 被揍扁身體 -->
+                            <path d="M 40 145 C 40 85, 110 85, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="135" rx="22" ry="15" fill="#fef3c7" />
+                            <!-- 垂耳朵 -->
+                            <ellipse cx="52" cy="99" rx="10" ry="12" fill="#92400e" transform="rotate(-20, 52, 99)" />
+                            <ellipse cx="98" cy="99" rx="10" ry="12" fill="#92400e" transform="rotate(20, 98, 99)" />
+                            <ellipse cx="75" cy="120" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="115" rx="6" ry="4" fill="#1e293b" />
+                            <!-- 暈倒叉叉眼 -->
+                            <path d="M 57 103 L 67 113 M 67 103 L 57 113" stroke="#451a03" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path d="M 83 103 L 93 113 M 93 103 L 83 113" stroke="#451a03" stroke-width="3"
+                                stroke-linecap="round" />
+                            <!-- 哭泣嘴巴 -->
+                            <path d="M 70 126 Q 75 120 80 126 Q 85 120 90 126" stroke="#451a03" stroke-width="2.5"
+                                fill="none" stroke-linecap="round" />
+                            <!-- 腫起大包包與繃帶 -->
+                            <path d="M 68 85 Q 75 66 82 85 Z" fill="#ef4444" />
+                            <path d="M 70 78 L 80 78 M 75 73 L 75 83" stroke="#fef08a" stroke-width="3"
+                                stroke-linecap="round" />
+                            <!-- 星星繞頭旋轉 -->
+                            <polygon points="55,62 57,66 61,66 58,69 59,73 55,71 51,73 52,69 49,66 53,66"
+                                fill="#f59e0b" />
+                            <polygon points="95,62 97,66 101,66 98,69 99,73 95,71 91,73 92,69 89,66 93,66"
+                                fill="#f59e0b" />
+                            <polygon points="75,50 77,54 81,54 78,57 79,61 75,59 71,61 72,57 69,54 73,54"
+                                fill="#f59e0b" />
+                            <!-- 打落垂下的牌子 -->
+                            <path d="M 52 120 Q 44 122 42 116" stroke="#b45309" stroke-width="10" stroke-linecap="round"
+                                fill="none" />
+                            <rect x="34" y="105" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(40, 37, 110)" />
+                            <circle cx="20" cy="90" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3"
+                                opacity="0.7" />
+                            <path d="M 14 84 L 26 96 M 26 84 L 14 96" stroke="white" stroke-width="4"
+                                stroke-linecap="round" opacity="0.7" />
+                        </svg>
+                    </div>
+                    <!-- 3. 頑皮嘲笑狀態：瞇瞇眼、開口大笑、吐舌頭 (當另一鈕被打時顯示) -->
+                    <div class="gopher-mock hidden flex flex-col items-center">
+                        <svg class="w-36 h-36 md:w-48 md:h-48" viewBox="0 0 150 150">
+                            <!-- 泥土洞洞 -->
+                            <ellipse cx="75" cy="138" rx="42" ry="10" fill="#78350f" />
+                            <ellipse cx="75" cy="138" rx="36" ry="6" fill="#451a03" />
+                            <!-- 土撥鼠身體 -->
+                            <path d="M 40 145 C 40 60, 110 60, 110 145 Z" fill="#b45309" />
+                            <ellipse cx="75" cy="125" rx="22" ry="20" fill="#fef3c7" />
+                            <!-- 左右耳朵 -->
+                            <ellipse cx="52" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <ellipse cx="98" cy="74" rx="10" ry="12" fill="#92400e" />
+                            <!-- 大笑紅暈 -->
+                            <circle cx="54" cy="102" r="5" fill="#ef4444" opacity="0.5" />
+                            <circle cx="96" cy="102" r="5" fill="#ef4444" opacity="0.5" />
+                            <!-- 嘴部大笑與吐舌頭 -->
+                            <ellipse cx="75" cy="100" rx="14" ry="10" fill="#fef3c7" />
+                            <ellipse cx="75" cy="95" rx="6" ry="4" fill="#1e293b" />
+                            <!-- 大笑開口 & 舌頭 -->
+                            <path d="M 64 104 Q 75 124 86 104 Z" fill="#451a03" />
+                            <path d="M 68 110 Q 75 125 82 110 Z" fill="#f43f5e" />
+                            <!-- 門牙 -->
+                            <rect x="71" y="103" width="3" height="4" fill="white" />
+                            <rect x="76" y="103" width="3" height="4" fill="white" stroke="#94a3b8"
+                                stroke-width="0.5" />
+                            <!-- 瞇瞇眼笑 -->
+                            <path d="M 54 88 Q 62 78 70 88" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"
+                                fill="none" />
+                            <path d="M 80 88 Q 88 78 96 88" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"
+                                fill="none" />
+                            <!-- 嘲笑搖晃紅叉牌 -->
+                            <path d="M 52 115 Q 38 105 34 110" stroke="#b45309" stroke-width="10" stroke-linecap="round"
+                                fill="none" />
+                            <rect x="34" y="85" width="6" height="50" fill="#78350f" rx="2"
+                                transform="rotate(-15, 37, 110)" />
+                            <circle cx="22" cy="72" r="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" />
+                            <path d="M 16 66 L 28 78 M 28 66 L 16 78" stroke="white" stroke-width="4"
+                                stroke-linecap="round" />
+                            <!-- 小草 -->
+                            <path d="M 33 138 L 38 126 L 43 139 L 48 130 L 53 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                            <path d="M 95 138 L 100 126 L 105 139 L 110 130 L 115 140" stroke="#10b981" stroke-width="3"
+                                stroke-linecap="round" fill="none" />
+                        </svg>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 即時提示回饋 -->
+            <div id="feedback-hint" class="text-center font-bold text-sm mt-4 min-h-[20px] text-slate-400">
+                請在時間結束前做出選擇！
+            </div>
+        </section>
+
+        <!-- ================= 結算統計畫面 ================= -->
+        <section id="result-screen" class="hidden">
+            <!-- 第一名特別榮耀慶祝橫幅 (預設隱藏) -->
+            <div id="first-place-banner"
+                class="hidden mb-6 bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-500 p-5 rounded-2xl text-white font-black text-center shadow-2xl animate-bounce relative overflow-hidden border-4 border-yellow-200">
+                <div class="absolute -left-4 -top-4 w-12 h-12 bg-white/30 rounded-full blur-lg"></div>
+                <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-white/30 rounded-full blur-lg"></div>
+                <p class="text-xl md:text-2xl flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-trophy text-yellow-100 animate-spin" style="animation-duration: 3s;"></i>
+                    <span>🏆 榮登班級排行榜第 1 名！ 🏆</span>
+                </p>
+                <p class="text-xs font-semibold opacity-90 mt-1">你是最強三角形大師！無人能敵的心算與反應速度！</p>
+            </div>
+
+            <!-- 新紀錄慶祝橫幅 (預設隱藏) -->
+            <div id="new-record-banner"
+                class="hidden mb-6 bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-400 p-4 rounded-2xl text-white font-black text-center shadow-lg animate-bounce relative overflow-hidden">
+                <div class="absolute -left-4 -top-4 w-12 h-12 bg-white/20 rounded-full blur-lg"></div>
+                <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-white/20 rounded-full blur-lg"></div>
+                <p class="text-lg md:text-xl flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+                    <span>✨ 恭喜！刷新個人最佳紀錄 ✨</span>
+                </p>
+                <p class="text-[10px] font-semibold opacity-90 mt-0.5">你的最佳成績已同步更新至排行榜中！</p>
+            </div>
+
+            <div class="text-center mb-6">
+                <div
+                    class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600 text-3xl">
+                    <i class="fa-solid fa-square-poll-vertical"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 mb-1">挑戰完成！</h2>
+                <p class="text-sm font-bold text-slate-400">以下是您的作答結算與分析</p>
+            </div>
+
+            <!-- 成績統計卡片 (包含本次排名、總耗時) -->
+            <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-6 grid grid-cols-3 gap-2 text-center">
+                <div class="border-r border-slate-200">
+                    <span class="text-xs font-bold text-slate-400 block mb-1">正確答對</span>
+                    <span id="final-correct" class="text-2xl md:text-3xl font-black text-emerald-600">--</span>
+                    <span class="text-xs text-slate-400"> / 10 題</span>
+                </div>
+                <div class="border-r border-slate-200">
+                    <span class="text-xs font-bold text-slate-400 block mb-1">總計耗時</span>
+                    <span id="final-time" class="text-2xl md:text-3xl font-black text-amber-600">--</span>
+                    <span class="text-xs text-slate-400"> 秒</span>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-slate-400 block mb-1">本次排名</span>
+                    <span id="final-rank" class="text-2xl md:text-3xl font-black text-indigo-600">--</span>
+                    <span class="text-xs text-slate-400"> 名</span>
+                </div>
+            </div>
+
+            <!-- 題目與解答表格清單 -->
+            <div class="mb-8">
+                <h3 class="font-extrabold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-indigo-500"></i> 詳細作答清單
+                </h3>
+                <div class="border border-slate-100 rounded-2xl overflow-hidden shadow-inner max-h-60 overflow-y-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-500 font-bold sticky top-0 z-10">
+                            <tr>
+                                <th class="p-3 text-center w-12">題號</th>
+                                <th class="p-3">給定邊長 (A, B, C)</th>
+                                <th class="p-3 text-center">你的答案</th>
+                                <th class="p-3 text-center">正確答案</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-table-body">
+                            <!-- JS 動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2 text-center">
+                    * 註：背景為 <span class="text-red-500 font-bold">紅色</span> 代表答錯或超時。
+                </p>
+            </div>
+
+            <!-- 操作按鈕列 -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="btn-restart"
+                    class="flex-1 py-4 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>重新進行遊戲</span>
+                </button>
+                <button id="btn-result-leaderboard"
+                    class="flex-1 py-4 px-6 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>排行榜</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= 排行榜彈窗 (Modal) ================= -->
+    <div id="leaderboard-modal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl transform scale-100 transition-all duration-300">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500 animate-bounce"></i>
+                    <span>挑戰排行榜</span>
+                </h3>
+                <button id="btn-close-leaderboard" class="text-slate-400 hover:text-slate-600 transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- 分時限統計切換標籤列 -->
+            <div class="flex justify-between bg-slate-100 p-1 rounded-xl mb-3" id="leaderboard-tabs">
+                <button data-tab="3000"
+                    class="ld-tab flex-1 py-2 text-xs font-black rounded-lg text-slate-500 hover:text-slate-700 transition-all">3s
+                    限時</button>
+                <button data-tab="5000"
+                    class="ld-tab flex-1 py-2 text-xs font-black rounded-lg text-slate-500 hover:text-slate-700 transition-all">5s
+                    限時</button>
+                <button data-tab="7000"
+                    class="ld-tab flex-1 py-2 text-xs font-black rounded-lg text-slate-500 hover:text-slate-700 transition-all">7s
+                    限時</button>
+                <button data-tab="10000"
+                    class="ld-tab flex-1 py-2 text-xs font-black rounded-lg text-slate-500 hover:text-slate-700 transition-all">10s
+                    限時</button>
+            </div>
+
+            <!-- 班級篩選下拉選單 -->
+            <div class="mb-4">
+                <label for="leaderboard-class-filter"
+                    class="text-xs font-bold text-slate-400 block mb-1.5 text-left">選擇班級</label>
+                <select id="leaderboard-class-filter"
+                    class="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl font-bold text-slate-700 bg-white focus:outline-none focus:border-indigo-600 transition-all">
+                    <!-- JS 動態生成 -->
+                </select>
+            </div>
+
+            <!-- 排行榜表格 -->
+            <div class="border border-slate-100 rounded-2xl overflow-hidden shadow-inner max-h-80 overflow-y-auto mb-4">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                        <tr>
+                            <th class="p-3 text-center w-16">名次</th>
+                            <th class="p-3">班級 / 座號</th>
+                            <th class="p-3 text-center">最高得分</th>
+                            <th class="p-3 text-center">總花費時間</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-table-body">
+                        <!-- JS 動態渲染 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-modal-close"
+                    class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-colors">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 匯出選擇彈窗 (Export Modal) ================= -->
+    <div id="export-modal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl transform scale-100 transition-all duration-300">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-file-export text-teal-500"></i>
+                    <span>選擇要匯出的班級</span>
+                </h3>
+                <button id="btn-close-export" class="text-slate-400 hover:text-slate-600 transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="mb-5 bg-slate-50 p-4 border border-slate-100 rounded-2xl">
+                <label
+                    class="inline-flex items-center gap-2.5 font-extrabold text-slate-800 text-sm cursor-pointer mb-3">
+                    <input type="checkbox" id="chk-export-all"
+                        class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                    <span>選擇全部班級</span>
+                </label>
+                <hr class="my-2 border-slate-200">
+                <div id="export-class-checkboxes" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1 mt-2">
+                    <!-- 動態渲染班級 checkbox -->
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-export-cancel"
+                    class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl transition-all">
+                    取消
+                </button>
+                <button id="btn-export-confirm"
+                    class="py-2.5 px-4 bg-teal-500 hover:bg-teal-600 text-white font-bold text-sm rounded-xl transition-all shadow-md">
+                    確認匯出
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 二次確認清除彈窗 (Confirm Modal) ================= -->
+    <div id="confirm-modal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
+            <div
+                class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-4 text-rose-600 text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="text-lg font-black text-slate-900 mb-2">確定要清除資料嗎？</h4>
+            <p class="text-xs text-slate-400 mb-6 leading-relaxed">此動作將永久刪除排行榜中的所有時限、班級、座號與得分、秒數紀錄，且無法復原。</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btn-confirm-cancel"
+                    class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl transition-all">
+                    取消
+                </button>
+                <button id="btn-confirm-ok"
+                    class="py-2.5 px-4 bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm rounded-xl transition-all shadow-md">
+                    確定清除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 通用提示彈窗 (Alert Modal - 替換內建 alert) ================= -->
+    <div id="alert-modal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
+            <div id="alert-icon-container"
+                class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i id="alert-icon" class="fa-solid"></i>
+            </div>
+            <h4 id="alert-title" class="text-lg font-black text-slate-900 mb-2">提示</h4>
+            <p id="alert-message" class="text-xs text-slate-400 mb-6 leading-relaxed whitespace-pre-line"></p>
+            <button id="btn-alert-ok"
+                class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition-all shadow-md">
+                確定
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= 遊戲核心邏輯 (JavaScript) ================= -->
+    <script>
+        // 簡易 Web Audio API 提示音合成器
+        const soundEffect = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playCorrect() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // 第 1 音符
+                const osc1 = this.ctx.createOscillator();
+                const gain1 = this.ctx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(523.25, now); // C5
+                gain1.gain.setValueAtTime(0.1, now);
+                gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc1.connect(gain1);
+                gain1.connect(this.ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.15);
+
+                // 第 2 音符
+                const osc2 = this.ctx.createOscillator();
+                const gain2 = this.ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(659.25, now + 0.12); // E5
+                gain2.gain.setValueAtTime(0.1, now + 0.12);
+                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc2.connect(gain2);
+                gain2.connect(this.ctx.destination);
+                osc2.start(now + 0.12);
+                osc2.stop(now + 0.3);
+            },
+            playWrong() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            },
+            // 開始挑戰前的倒數短嗶聲
+            playTick() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now); // 600Hz 較高亢乾淨
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            },
+            // 倒數結束起跑音（GO!）
+            playGo() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(900, now); // 更尖銳、更有衝力
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            },
+            // 刷新個人最佳紀錄（Triumphant Fanfare 琶音）
+            playNewRecord() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle'; // 電子和諧波
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.1, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.4);
+                });
+            },
+            // 勇奪排行榜第一名專屬：皇家凱旋宏偉樂章 (Triumphant Grand Fanfare)
+            playFirstPlaceFanfare() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // 銅管風快速上行琶音
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // C4, E4, G4, C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1500, now);
+
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.06, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.25);
+                });
+
+                // 隨後爆發 C大調 終止式和聲 (C5, E5, G5, C6)
+                const chord = [523.25, 659.25, 783.99, 1046.50];
+                chord.forEach(freq => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + 0.6);
+
+                    // 導入頻率微調 (振音 vibrato)，製造空間交響共鳴感
+                    osc.frequency.linearRampToValueAtTime(freq + 4, now + 1.2);
+                    osc.frequency.linearRampToValueAtTime(freq - 4, now + 1.8);
+
+                    gain.gain.setValueAtTime(0.08, now + 0.6);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now + 0.6);
+                    osc.stop(now + 2.2);
+                });
+            }
+        };
+
+        // 遊戲狀態與變數
+        let questions = []; // 題目陣列 (10題)
+        let userRecords = []; // 每題正確(true)與否(false)
+        let userAnswers = []; // 使用者具體答題選擇
+        let currentQuestionIndex = 0; // 目前題號
+
+        let timerInterval = null;
+        let timeLeft = 5000; // 剩餘毫秒
+        let timeLimit = 5000; // 作答上限時間 (預設 5秒)
+        let isAnsweringDisabled = false; // 是否鎖定點擊
+
+        let totalTimeSpent = 0; // 本次作答總花費毫秒
+        let activeLdTab = "5000"; // 排行榜當前檢視的時限分頁
+        let currentClassFilter = "ALL"; // 排行榜當前檢視的班級篩選
+
+        // 排行榜本地儲存結構 (依四個時間分流，同時儲存 class, seat, score, totalTime)
+        let leaderboardData = {
+            "3000": [],
+            "5000": [],
+            "7000": [],
+            "10000": []
+        };
+
+        // 啟動時自動載入歷史紀錄
+        try {
+            const savedData = localStorage.getItem('triangle_challenge_leaderboard_v3');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                if (parsed["3000"] && parsed["5000"] && parsed["7000"] && parsed["10000"]) {
+                    leaderboardData = parsed;
+                }
+            } else {
+                // 相容舊版資料轉換 (若有舊版 triangle_challenge_leaderboard_v2)
+                const legacyData = localStorage.getItem('triangle_challenge_leaderboard_v2');
+                if (legacyData) {
+                    const parsedLegacy = JSON.parse(legacyData);
+                    Object.keys(parsedLegacy).forEach(key => {
+                        if (Array.isArray(parsedLegacy[key])) {
+                            leaderboardData[key] = parsedLegacy[key].map(item => {
+                                let paddedSeat = item.seat || "未知";
+                                if (/^\d+$/.test(paddedSeat)) {
+                                    paddedSeat = paddedSeat.padStart(2, '0');
+                                }
+                                return {
+                                    class: "無班級",
+                                    seat: paddedSeat,
+                                    score: item.score || 0,
+                                    totalTime: item.totalTime || 0
+                                };
+                            });
+                        }
+                    });
+                }
+            }
+        } catch (e) {
+            console.error("讀取歷史排行榜紀錄失敗:", e);
+        }
+
+        // DOM 元素獲取
+        const bodyEl = document.body;
+        const startScreen = document.getElementById('start-screen');
+        const countdownScreen = document.getElementById('countdown-screen');
+        const countdownNumber = document.getElementById('countdown-number');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        // 輸入框與提示
+        const inputClass = document.getElementById('input-class');
+        const inputSeat = document.getElementById('input-seat');
+        const infoWarning = document.getElementById('info-warning');
+        const playerBadge = document.getElementById('player-badge');
+
+        // 首頁按鈕
+        const btnStart = document.getElementById('btn-start');
+        const btnShowLeaderboard = document.getElementById('btn-show-leaderboard');
+        const btnClearLeaderboard = document.getElementById('btn-clear-leaderboard');
+        const btnExportData = document.getElementById('btn-export-data');
+        const btnImportData = document.getElementById('btn-import-data');
+        const importFileInput = document.getElementById('import-file-input');
+
+        // 作答與結算按鈕
+        const btnCircle = document.getElementById('btn-circle');
+        const btnCross = document.getElementById('btn-cross');
+        const btnRestart = document.getElementById('btn-restart');
+        const btnResultLeaderboard = document.getElementById('btn-result-leaderboard');
+        const buttonsContainer = document.getElementById('buttons-container');
+
+        // 排行榜彈窗
+        const leaderboardModal = document.getElementById('leaderboard-modal');
+        const btnCloseLeaderboard = document.getElementById('btn-close-leaderboard');
+        const btnModalClose = document.getElementById('btn-modal-close');
+        const leaderboardTableBody = document.getElementById('leaderboard-table-body');
+        const classFilterSelect = document.getElementById('leaderboard-class-filter');
+
+        // 匯出彈窗
+        const exportModal = document.getElementById('export-modal');
+        const btnCloseExport = document.getElementById('btn-close-export');
+        const btnExportCancel = document.getElementById('btn-export-cancel');
+        const btnExportConfirm = document.getElementById('btn-export-confirm');
+        const chkExportAll = document.getElementById('chk-export-all');
+        const exportClassCheckboxes = document.getElementById('export-class-checkboxes');
+
+        // 二次確認清除彈窗
+        const confirmModal = document.getElementById('confirm-modal');
+        const btnConfirmCancel = document.getElementById('btn-confirm-cancel');
+        const btnConfirmOk = document.getElementById('btn-confirm-ok');
+
+        // 通用提示彈窗
+        const alertModal = document.getElementById('alert-modal');
+        const btnAlertOk = document.getElementById('btn-alert-ok');
+
+        // 監聽輸入框移除警告
+        [inputClass, inputSeat].forEach(input => {
+            input.addEventListener('input', () => {
+                infoWarning.classList.add('hidden');
+                input.classList.remove('border-rose-500');
+            });
+        });
+
+        // 通用警告/提示彈窗函數
+        function showAlert(title, message, type = 'info') {
+            const iconContainer = document.getElementById('alert-icon-container');
+            const icon = document.getElementById('alert-icon');
+            const titleEl = document.getElementById('alert-title');
+            const msgEl = document.getElementById('alert-message');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+
+            icon.className = "fa-solid";
+            if (type === 'success') {
+                iconContainer.className = "w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl";
+                icon.classList.add('fa-circle-check');
+                soundEffect.playCorrect();
+            } else if (type === 'error') {
+                iconContainer.className = "w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl";
+                icon.classList.add('fa-triangle-exclamation');
+                soundEffect.playWrong();
+            } else {
+                iconContainer.className = "w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl";
+                icon.classList.add('fa-circle-info');
+            }
+
+            alertModal.classList.remove('hidden');
+        }
+
+        // 關閉提示視窗
+        btnAlertOk.addEventListener('click', () => alertModal.classList.add('hidden'));
+        alertModal.addEventListener('click', (e) => {
+            if (e.target === alertModal) alertModal.classList.add('hidden');
+        });
+
+        // 點擊「開始挑戰」
+        btnStart.addEventListener('click', () => {
+            const classValue = inputClass.value.trim();
+            let seatValue = inputSeat.value.trim();
+
+            let hasError = false;
+            if (!classValue) {
+                inputClass.classList.add('border-rose-500', 'animate-shake');
+                setTimeout(() => inputClass.classList.remove('animate-shake'), 400);
+                hasError = true;
+            }
+            if (!seatValue) {
+                inputSeat.classList.add('border-rose-500', 'animate-shake');
+                setTimeout(() => inputSeat.classList.remove('animate-shake'), 400);
+                hasError = true;
+            }
+
+            if (hasError) {
+                infoWarning.classList.remove('hidden');
+                soundEffect.playWrong();
+                return;
+            }
+
+            infoWarning.classList.add('hidden');
+            inputClass.classList.remove('border-rose-500');
+            inputSeat.classList.remove('border-rose-500');
+
+            // 統一將座號格式化為 2 位數
+            if (/^\d+$/.test(seatValue)) {
+                seatValue = seatValue.padStart(2, '0');
+                inputSeat.value = seatValue; // 同步回輸入框
+            }
+
+            // 隱藏開始畫面，進入 3 秒倒數計時畫面
+            startScreen.classList.add('hidden');
+            runStartCountdown(() => {
+                // 倒數結束後，載入遊戲主體
+                initGame();
+                playerBadge.textContent = `${classValue} 班 ${seatValue} 號`;
+                gameScreen.classList.remove('hidden');
+                loadQuestion(0);
+            });
+        });
+
+        // 倒數計時畫面邏輯 (3 -> 2 -> 1 -> GO! -> 開始)
+        function runStartCountdown(onCompleteCallback) {
+            countdownScreen.classList.remove('hidden');
+
+            let count = 3;
+            countdownNumber.textContent = count;
+            countdownNumber.className = "text-9xl font-black text-indigo-600 scale-150 transition-none";
+            // 強制重繪（Reflow）觸發動畫
+            void countdownNumber.offsetWidth;
+            countdownNumber.className = "text-9xl font-black text-indigo-600 scale-100 transition-all duration-300 ease-out";
+
+            soundEffect.playTick(); // 播放第一個嗶聲
+
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownNumber.textContent = count;
+                    countdownNumber.className = "text-9xl font-black text-indigo-600 scale-150 transition-none";
+                    void countdownNumber.offsetWidth;
+                    countdownNumber.className = "text-9xl font-black text-indigo-600 scale-100 transition-all duration-300 ease-out";
+                    soundEffect.playTick();
+                } else if (count === 0) {
+                    countdownNumber.textContent = "GO!";
+                    countdownNumber.className = "text-9xl font-black text-emerald-500 scale-150 transition-none";
+                    void countdownNumber.offsetWidth;
+                    countdownNumber.className = "text-9xl font-black text-emerald-500 scale-100 transition-all duration-300 ease-out";
+                    soundEffect.playGo();
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownScreen.classList.add('hidden');
+                    onCompleteCallback(); // 啟動第一題
+                }
+            }, 1000);
+        }
+
+        // 獲取歷史紀錄中所有獨特的班級
+        function getUniqueClassesFromLeaderboard() {
+            const classes = [];
+            Object.keys(leaderboardData).forEach(limit => {
+                if (Array.isArray(leaderboardData[limit])) {
+                    leaderboardData[limit].forEach(item => {
+                        if (item.class && item.class !== "無班級") {
+                            classes.push(item.class);
+                        }
+                    });
+                }
+            });
+            return [...new Set(classes)].sort();
+        }
+
+        // 渲染匯出彈窗的班級 Checkbox
+        function setupExportCheckboxes() {
+            exportClassCheckboxes.innerHTML = '';
+            const classes = getUniqueClassesFromLeaderboard();
+
+            if (classes.length === 0) {
+                return false; // 沒有資料
+            }
+
+            classes.forEach(cls => {
+                const label = document.createElement('label');
+                label.className = "inline-flex items-center gap-2 text-sm font-semibold text-slate-600 cursor-pointer hover:text-slate-900 transition-colors py-1";
+                label.innerHTML = `
+                    <input type="checkbox" value="${cls}" class="chk-export-class w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500" checked>
+                    <span>${cls} 班</span>
+                `;
+                exportClassCheckboxes.appendChild(label);
+            });
+
+            // 綁定個別 Checkbox 改變事件以同步「選擇全部班級」
+            const individualChks = document.querySelectorAll('.chk-export-class');
+            individualChks.forEach(chk => {
+                chk.addEventListener('change', () => {
+                    const allChks = document.querySelectorAll('.chk-export-class');
+                    const allChecked = Array.from(allChks).every(c => c.checked);
+                    chkExportAll.checked = allChecked;
+                });
+            });
+
+            chkExportAll.checked = true;
+            return true;
+        }
+
+        // 「選擇全部班級」全選/全不選事件
+        chkExportAll.addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            document.querySelectorAll('.chk-export-class').forEach(chk => {
+                chk.checked = checked;
+            });
+        });
+
+        // 點擊首頁「匯出」
+        btnExportData.addEventListener('click', () => {
+            const hasData = setupExportCheckboxes();
+            if (!hasData) {
+                showAlert('提示', '目前排行榜中沒有任何班級資料可供匯出。', 'info');
+                return;
+            }
+            exportModal.classList.remove('hidden');
+        });
+
+        // 關閉匯出彈窗
+        btnCloseExport.addEventListener('click', () => exportModal.classList.add('hidden'));
+        btnExportCancel.addEventListener('click', () => exportModal.classList.add('hidden'));
+        exportModal.addEventListener('click', (e) => {
+            if (e.target === exportModal) exportModal.classList.add('hidden');
+        });
+
+        // 確認匯出邏輯
+        btnExportConfirm.addEventListener('click', () => {
+            const isAllChecked = chkExportAll.checked;
+            const individualChks = document.querySelectorAll('.chk-export-class');
+
+            let selectedClasses = [];
+            if (!isAllChecked) {
+                selectedClasses = Array.from(individualChks)
+                    .filter(c => c.checked)
+                    .map(c => c.value);
+
+                if (selectedClasses.length === 0) {
+                    showAlert('無法匯出', '請至少選擇一個班級進行匯出！', 'error');
+                    return;
+                }
+            }
+
+            const exportData = { "3000": [], "5000": [], "7000": [], "10000": [] };
+            let recordCount = 0;
+
+            Object.keys(leaderboardData).forEach(limit => {
+                if (isAllChecked) {
+                    exportData[limit] = [...leaderboardData[limit]];
+                } else {
+                    exportData[limit] = leaderboardData[limit].filter(item => selectedClasses.includes(item.class));
+                }
+                recordCount += exportData[limit].length;
+            });
+
+            if (recordCount === 0) {
+                showAlert('提示', '所選擇的班級在目前排行榜中並無 any 紀錄。', 'info');
+                return;
+            }
+
+            try {
+                // 將過濾後的資料包裝為 JSON 並下載
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `三角形邊長挑戰賽_排行榜_${new Date().toISOString().slice(0, 10)}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+
+                exportModal.classList.add('hidden');
+            } catch (err) {
+                showAlert('匯出失敗', '錯誤：' + err.message, 'error');
+            }
+        });
+
+        // 點擊「匯入」
+        btnImportData.addEventListener('click', () => {
+            importFileInput.click();
+        });
+
+        // 檔案匯入處理
+        importFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                try {
+                    const imported = JSON.parse(evt.target.result);
+
+                    // 驗證結構是否合規
+                    const requiredKeys = ["3000", "5000", "7000", "10000"];
+                    const isValidKeys = requiredKeys.every(k => imported.hasOwnProperty(k) && Array.isArray(imported[k]));
+
+                    if (!isValidKeys) {
+                        throw new Error('匯入的 JSON 檔案結構不正確（缺少時限分類鍵值）');
+                    }
+
+                    let updateCount = 0;
+                    let addCount = 0;
+
+                    requiredKeys.forEach(limit => {
+                        const currentList = leaderboardData[limit] || [];
+                        const importedList = imported[limit] || [];
+
+                        importedList.forEach(impItem => {
+                            if (!impItem.hasOwnProperty('class') || !impItem.hasOwnProperty('seat') || !impItem.hasOwnProperty('score') || !impItem.hasOwnProperty('totalTime')) {
+                                return; // 跳過不完整的雜質紀錄
+                            }
+
+                            // 統一轉為 2 位數座號
+                            let formattedSeat = impItem.seat;
+                            if (/^\d+$/.test(formattedSeat)) {
+                                formattedSeat = formattedSeat.padStart(2, '0');
+                            }
+
+                            const existingIdx = currentList.findIndex(item => item.class === impItem.class && item.seat === formattedSeat);
+                            if (existingIdx !== -1) {
+                                const currentRecord = currentList[existingIdx];
+                                // 合併策略：高分保留，同分下保留秒數短者
+                                if (impItem.score > currentRecord.score || (impItem.score === currentRecord.score && impItem.totalTime < currentRecord.totalTime)) {
+                                    currentList[existingIdx] = {
+                                        class: impItem.class,
+                                        seat: formattedSeat,
+                                        score: impItem.score,
+                                        totalTime: impItem.totalTime
+                                    };
+                                    updateCount++;
+                                }
+                            } else {
+                                currentList.push({
+                                    class: impItem.class,
+                                    seat: formattedSeat,
+                                    score: impItem.score,
+                                    totalTime: impItem.totalTime
+                                });
+                                addCount++;
+                            }
+                        });
+
+                        // 重新排列名次
+                        currentList.sort((a, b) => {
+                            if (b.score !== a.score) {
+                                return b.score - a.score;
+                            }
+                            return a.totalTime - b.totalTime;
+                        });
+
+                        leaderboardData[limit] = currentList;
+                    });
+
+                    // 儲存至本地快取
+                    localStorage.setItem('triangle_challenge_leaderboard_v3', JSON.stringify(leaderboardData));
+                    importFileInput.value = ''; // 重置 file input
+
+                    showAlert('匯入成功！', `已合併匯入資料：\n新創立紀錄 ${addCount} 筆\n更新最佳成績 ${updateCount} 筆`, 'success');
+                } catch (err) {
+                    importFileInput.value = '';
+                    showAlert('匯入失敗', '請確認檔案為本遊戲之 JSON 匯出檔。\n詳細原因：' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // 智慧型排行榜開啟邏輯
+        function openLeaderboard() {
+            const curClass = inputClass.value.trim();
+            const currentLimitKey = timeLimit.toString();
+            const list = leaderboardData[currentLimitKey] || [];
+
+            // 找出此難度下所有記錄的獨特班級
+            const uniqueClasses = [...new Set(list.map(item => item.class).filter(c => c && c !== "無班級"))];
+            uniqueClasses.sort();
+
+            // 預設篩選：優先鎖定當下輸入的班級，否則選擇第一個有紀錄的班級，再不然預設「全部班級」
+            if (curClass) {
+                currentClassFilter = curClass;
+            } else if (uniqueClasses.length > 0) {
+                currentClassFilter = uniqueClasses[0];
+            } else {
+                currentClassFilter = "ALL";
+            }
+
+            selectLdTab(currentLimitKey);
+            leaderboardModal.classList.remove('hidden');
+        }
+
+        // 點擊首頁「排行榜」
+        btnShowLeaderboard.addEventListener('click', openLeaderboard);
+
+        // 點擊結算畫面「排行榜」
+        btnResultLeaderboard.addEventListener('click', openLeaderboard);
+
+        // 關閉排行榜彈窗
+        btnCloseLeaderboard.addEventListener('click', () => leaderboardModal.classList.add('hidden'));
+        btnModalClose.addEventListener('click', () => leaderboardModal.classList.add('hidden'));
+
+        // 排行榜時限標籤切換
+        const ldTabs = document.querySelectorAll('.ld-tab');
+        ldTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.getAttribute('data-tab');
+                selectLdTab(targetTab);
+            });
+        });
+
+        // 排行榜班級篩選下拉選單事件
+        classFilterSelect.addEventListener('change', (e) => {
+            currentClassFilter = e.target.value;
+            renderLeaderboard(activeLdTab);
+        });
+
+        function selectLdTab(limitStr) {
+            activeLdTab = limitStr;
+            ldTabs.forEach(t => {
+                if (t.getAttribute('data-tab') === limitStr) {
+                    t.classList.add('bg-white', 'shadow-sm', 'text-indigo-600');
+                    t.classList.remove('text-slate-500');
+                } else {
+                    t.classList.remove('bg-white', 'shadow-sm', 'text-indigo-600');
+                    t.classList.add('text-slate-500');
+                }
+            });
+            renderLeaderboard(limitStr);
+        }
+
+        // 觸發清除資料確認
+        btnClearLeaderboard.addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+        });
+
+        btnConfirmCancel.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+        });
+
+        btnConfirmOk.addEventListener('click', () => {
+            leaderboardData = {
+                "3000": [],
+                "5000": [],
+                "7000": [],
+                "10000": []
+            };
+            try {
+                localStorage.removeItem('triangle_challenge_leaderboard_v3');
+                localStorage.removeItem('triangle_challenge_leaderboard_v2');
+            } catch (e) {
+                console.error(e);
+            }
+            confirmModal.classList.add('hidden');
+            soundEffect.playWrong();
+            showAlert('清除完畢', '已成功清空所有的排行榜歷史紀錄！', 'info');
+        });
+
+        // 作答按鈕點擊
+        btnCircle.addEventListener('click', () => handleAnswer(true));
+        btnCross.addEventListener('click', () => handleAnswer(false));
+
+        // 重新進行遊戲（班級維持不變，座號清空重新輸入，並聚焦座號框）
+        btnRestart.addEventListener('click', () => {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            inputSeat.value = ''; // 清空座號
+            inputSeat.focus();    // 自動聚焦座號輸入框，貼心手感！
+        });
+
+        // 作答上限按鈕控制
+        const timeButtons = document.querySelectorAll('.time-btn');
+        timeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeButtons.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                    b.classList.add('bg-white', 'text-indigo-600', 'border-indigo-200');
+                });
+                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                btn.classList.remove('bg-white', 'text-indigo-600', 'border-indigo-200');
+                timeLimit = parseInt(btn.getAttribute('data-time'), 10);
+            });
+        });
+
+        // 初始化隨機題目
+        function initGame() {
+            questions = [];
+            userRecords = [];
+            userAnswers = [];
+            currentQuestionIndex = 0;
+            isAnsweringDisabled = false;
+            totalTimeSpent = 0;
+
+            const yesQuestions = [];
+            const noQuestions = [];
+
+            // 產生 5 題可以構成 (5 ~ 30)
+            while (yesQuestions.length < 5) {
+                const a = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+                const b = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+                const c = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+
+                const ans = (a + b > c) && (a + c > b) && (b + c > a);
+                if (ans) {
+                    yesQuestions.push({ a, b, c, ans: true });
+                }
+            }
+
+            // 產生 5 題無法構成 (5 ~ 30)
+            while (noQuestions.length < 5) {
+                const a = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+                const b = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+                const c = Math.floor(Math.random() * (30 - 5 + 1)) + 5;
+
+                const ans = (a + b > c) && (a + c > b) && (b + c > a);
+                if (!ans) {
+                    noQuestions.push({ a, b, c, ans: false });
+                }
+            }
+
+            // 洗牌
+            const combinedQuestions = [...yesQuestions, ...noQuestions];
+            for (let i = combinedQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [combinedQuestions[i], combinedQuestions[j]] = [combinedQuestions[j], combinedQuestions[i]];
+            }
+
+            questions = combinedQuestions;
+        }
+
+        // 渲染題目
+        function loadQuestion(index) {
+            if (index >= 10) {
+                endGame();
+                return;
+            }
+
+            bodyEl.style.backgroundColor = '#f1f5f9';
+            isAnsweringDisabled = false;
+            document.getElementById('feedback-hint').textContent = "請在時間結束前做出選擇！";
+            document.getElementById('feedback-hint').className = "text-center font-bold text-sm mt-4 min-h-[20px] text-slate-400";
+
+            // 恢復所有按鈕的正常土撥鼠狀態（發抖）
+            document.querySelectorAll('.gopher-normal').forEach(el => el.classList.remove('hidden'));
+            document.querySelectorAll('.gopher-hit').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.gopher-mock').forEach(el => el.classList.add('hidden'));
+
+            // 恢復按鈕預設樣式
+            btnCircle.classList.remove('scale-95', 'opacity-60', 'border-emerald-600', 'bg-emerald-100');
+            btnCross.classList.remove('scale-95', 'opacity-60', 'border-rose-600', 'bg-rose-100');
+            btnCircle.classList.add('bg-emerald-50', 'border-emerald-300');
+            btnCross.classList.add('bg-rose-50', 'border-rose-300');
+
+            // 隨機擺放圈叉按鈕位置 (有一半機率左右相反)
+            if (Math.random() < 0.5) {
+                buttonsContainer.classList.add('flex-row-reverse');
+            } else {
+                buttonsContainer.classList.remove('flex-row-reverse');
+            }
+
+            const q = questions[index];
+
+            document.getElementById('current-question-indicator').textContent = `第 ${index + 1} / 10 題`;
+            document.getElementById('val-a').textContent = q.a;
+            document.getElementById('val-b').textContent = q.b;
+            document.getElementById('val-c').textContent = q.c;
+
+            const correctCount = userRecords.filter(r => r === true).length;
+            const incorrectCount = userRecords.filter(r => r === false).length;
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-incorrect').textContent = incorrectCount;
+
+            document.getElementById('overall-progress-bar').style.width = `${(index + 1) * 10}%`;
+
+            startCountdown();
+        }
+
+        // 計時器
+        function startCountdown() {
+            clearInterval(timerInterval);
+            timeLeft = timeLimit;
+
+            const timerBar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer-text');
+
+            timerBar.style.width = '100%';
+            timerBar.className = "bg-gradient-to-r from-amber-500 to-rose-500 h-full w-full transition-none";
+            timerText.textContent = `${(timeLimit / 1000).toFixed(1)}s`;
+
+            const intervalMs = 50;
+            timerInterval = setInterval(() => {
+                timeLeft -= intervalMs;
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    clearInterval(timerInterval);
+                    timerBar.style.width = '0%';
+                    timerText.textContent = '0.0s';
+                    handleAnswer(null); // 超時
+                } else {
+                    const percentage = (timeLeft / timeLimit) * 100;
+                    timerBar.style.width = `${percentage}%`;
+                    timerText.textContent = `${(timeLeft / 1000).toFixed(1)}s`;
+                }
+            }, intervalMs);
+        }
+
+        // 作答回饋與處理
+        function handleAnswer(userAns) {
+            if (isAnsweringDisabled) return;
+            isAnsweringDisabled = true;
+            clearInterval(timerInterval);
+
+            // 計算本題真實花費時間 (若超時則為滿時限)
+            const elapsed = (userAns === null) ? timeLimit : (timeLimit - timeLeft);
+            totalTimeSpent += elapsed;
+
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = (userAns === currentQ.ans);
+
+            userRecords.push(isCorrect);
+            userAnswers.push(userAns);
+
+            // 處理土撥鼠狀態切換 (被按下的挨打，沒被按下的嘲笑)
+            if (userAns === true) {
+                // 按下可以圈圈鈕：圈圈土撥鼠被打扁，叉叉土撥鼠變嘲笑
+                btnCircle.querySelector('.gopher-normal').classList.add('hidden');
+                btnCircle.querySelector('.gopher-hit').classList.remove('hidden');
+                btnCircle.querySelector('.gopher-mock').classList.add('hidden');
+                btnCircle.classList.add('scale-95', 'bg-emerald-100', 'border-emerald-600');
+
+                btnCross.querySelector('.gopher-normal').classList.add('hidden');
+                btnCross.querySelector('.gopher-hit').classList.add('hidden');
+                btnCross.querySelector('.gopher-mock').classList.remove('hidden');
+                btnCross.classList.add('opacity-60');
+            } else if (userAns === false) {
+                // 按下無法叉叉鈕：叉叉土撥鼠被打扁，圈圈土撥鼠變嘲笑
+                btnCross.querySelector('.gopher-normal').classList.add('hidden');
+                btnCross.querySelector('.gopher-hit').classList.remove('hidden');
+                btnCross.querySelector('.gopher-mock').classList.add('hidden');
+                btnCross.classList.add('scale-95', 'bg-rose-100', 'border-rose-600');
+
+                btnCircle.querySelector('.gopher-normal').classList.add('hidden');
+                btnCircle.querySelector('.gopher-hit').classList.add('hidden');
+                btnCircle.querySelector('.gopher-mock').classList.remove('hidden');
+                btnCircle.classList.add('opacity-60');
+            } else {
+                // 超時情況下，兩個都維持正常發抖並略微調暗
+                btnCircle.classList.add('opacity-60');
+                btnCross.classList.add('opacity-60');
+            }
+
+            const hintEl = document.getElementById('feedback-hint');
+            if (userAns === null) {
+                hintEl.textContent = `⏳ 時間到！這組數字 ${currentQ.ans ? '可以' : '無法'} 構成三角形`;
+                hintEl.className = "text-center font-black text-sm mt-4 min-h-[20px] text-rose-600 animate-pulse";
+                bodyEl.style.backgroundColor = '#fee2e2';
+                soundEffect.playWrong();
+            } else if (isCorrect) {
+                hintEl.textContent = `🎉 恭喜答對！ 答案是【${currentQ.ans ? '可以' : '無法'}】形成`;
+                hintEl.className = "text-center font-black text-sm mt-4 min-h-[20px] text-emerald-600 animate-bounce";
+                bodyEl.style.backgroundColor = '#dcfce7';
+                soundEffect.playCorrect();
+            } else {
+                hintEl.textContent = `❌ 答錯囉！ 答案是【${currentQ.ans ? '可以' : '無法'}】形成`;
+                hintEl.className = "text-center font-black text-sm mt-4 min-h-[20px] text-rose-600 animate-shake";
+                bodyEl.style.backgroundColor = '#fee2e2';
+                soundEffect.playWrong();
+            }
+
+            const correctCount = userRecords.filter(r => r === true).length;
+            const incorrectCount = userRecords.filter(r => r === false).length;
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-incorrect').textContent = incorrectCount;
+
+            // 停留 3 秒後自動切換下一題
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }, 3000);
+        }
+
+        // 觸發第一名 Confetti 彩帶雨與煙火慶祝特效
+        function triggerFirstPlaceConfetti() {
+            // 中心大規模彩帶噴發
+            confetti({
+                particleCount: 160,
+                spread: 100,
+                origin: { y: 0.55 }
+            });
+
+            // 兩側長效煙火發射 (持續3秒)
+            const duration = 3000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 25, spread: 360, ticks: 60, zIndex: 1000 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function () {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                // 兩側發射
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // 結束並更新排行榜
+        function endGame() {
+            clearInterval(timerInterval);
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            bodyEl.style.backgroundColor = '#f1f5f9';
+
+            const correctCount = userRecords.filter(r => r === true).length;
+            document.getElementById('final-correct').textContent = correctCount;
+            document.getElementById('final-time').textContent = (totalTimeSpent / 1000).toFixed(1);
+
+            const currentClass = inputClass.value.trim();
+            let currentSeat = inputSeat.value.trim();
+            if (/^\d+$/.test(currentSeat)) {
+                currentSeat = currentSeat.padStart(2, '0');
+            }
+            const currentLimitKey = timeLimit.toString();
+
+            let list = leaderboardData[currentLimitKey] || [];
+
+            // 【本次排名計算：將本次成績與班級內「所有學生」（包含自己先前的歷史最高紀錄）進行比較評估】
+            // 1. 篩選出同班級中「所有學生」的最高紀錄
+            const allStudentsList = list.filter(item => item.class === currentClass);
+
+            // 2. 將「本次作答成績與總耗時」加入虛擬對手名單，並加上 isCurrentRun 標記以利區分
+            const currentRunEntry = {
+                class: currentClass,
+                seat: currentSeat,
+                score: correctCount,
+                totalTime: totalTimeSpent,
+                isCurrentRun: true
+            };
+            allStudentsList.push(currentRunEntry);
+
+            // 3. 排序（分數由高到低，同分則秒數由少到多）
+            allStudentsList.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return a.totalTime - b.totalTime;
+            });
+
+            // 4. 透過唯一標記 isCurrentRun，精確計算出「本次作答」在該班級內的真實排名
+            const finalRankIndex = allStudentsList.findIndex(item => item.isCurrentRun);
+            const finalRank = finalRankIndex !== -1 ? finalRankIndex + 1 : "-";
+            document.getElementById('final-rank').textContent = finalRank;
+
+            // 【常駐排行榜更新紀錄邏輯】：若此輪成績超越自己先前的最高紀錄，則更新至資料庫中
+            let isNewRecord = false;
+            const existingIndex = list.findIndex(item => item.class === currentClass && item.seat === currentSeat);
+
+            if (existingIndex !== -1) {
+                const oldRecord = list[existingIndex];
+                // 分數更高，或分數相同但時間更少時才覆蓋最高分數紀錄（代表刷新個人PB）
+                if (correctCount > oldRecord.score || (correctCount === oldRecord.score && totalTimeSpent < oldRecord.totalTime)) {
+                    list[existingIndex] = {
+                        class: currentClass,
+                        seat: currentSeat,
+                        score: correctCount,
+                        totalTime: totalTimeSpent
+                    };
+                    isNewRecord = true;
+                }
+            } else {
+                // 首次上榜 (當然也算是首次的最佳新紀錄)
+                list.push({
+                    class: currentClass,
+                    seat: currentSeat,
+                    score: correctCount,
+                    totalTime: totalTimeSpent
+                });
+                isNewRecord = true;
+            }
+
+            // 雙門檻精細排名排序：分數由高到低，同分者時間由少到多
+            list.sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                return a.totalTime - b.totalTime;
+            });
+
+            // 存回本地
+            leaderboardData[currentLimitKey] = list;
+            try {
+                localStorage.setItem('triangle_challenge_leaderboard_v3', JSON.stringify(leaderboardData));
+            } catch (e) {
+                console.error(e);
+            }
+
+            // 【第一名與新紀錄之雙重音效、視覺慶祝處理】
+            const bannerEl = document.getElementById('new-record-banner');
+            const firstPlaceBannerEl = document.getElementById('first-place-banner');
+
+            if (finalRank === 1) {
+                // 排行榜第 1 名回饋
+                firstPlaceBannerEl.classList.remove('hidden');
+                bannerEl.classList.add('hidden'); // 隱藏一般紀錄橫幅，專注第一名榮耀
+                soundEffect.playFirstPlaceFanfare(); // 播放宏偉皇家凱旋樂
+                triggerFirstPlaceConfetti(); // 灑落彩帶雨與煙火
+            } else if (isNewRecord) {
+                // 一般刷新紀錄回饋
+                firstPlaceBannerEl.classList.add('hidden');
+                bannerEl.classList.remove('hidden');
+                const titleSpan = bannerEl.querySelector('span');
+                if (existingIndex === -1) {
+                    titleSpan.textContent = "✨ 首次登榜！恭喜留下好成績 ✨";
+                } else {
+                    titleSpan.textContent = "✨ 恭喜！刷新個人最佳紀錄 ✨";
+                }
+                soundEffect.playNewRecord(); // 播放新紀錄琶音音效
+            } else {
+                // 普通完賽回饋
+                firstPlaceBannerEl.classList.add('hidden');
+                bannerEl.classList.add('hidden');
+                soundEffect.playCorrect(); // 播放普通完賽的完成音效
+            }
+
+            // 渲染答題詳細清單
+            const tableBody = document.getElementById('result-table-body');
+            tableBody.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const tr = document.createElement('tr');
+                const isCorrect = userRecords[idx];
+                const userAns = userAnswers[idx];
+
+                if (!isCorrect) {
+                    tr.className = "bg-rose-50 border-b border-rose-100 text-rose-900";
+                } else {
+                    tr.className = "border-b border-slate-100 text-slate-700 hover:bg-slate-50";
+                }
+
+                const tdIndex = document.createElement('td');
+                tdIndex.className = "p-3 text-center font-bold";
+                tdIndex.textContent = idx + 1;
+
+                const tdSides = document.createElement('td');
+                tdSides.className = "p-3 font-semibold";
+                tdSides.textContent = `(${q.a}, ${q.b}, ${q.c})`;
+
+                const tdUser = document.createElement('td');
+                tdUser.className = "p-3 text-center font-bold";
+                if (userAns === null) {
+                    tdUser.innerHTML = '<span class="text-rose-500"><i class="fa-regular fa-clock"></i> 超時</span>';
+                } else if (userAns === true) {
+                    tdUser.innerHTML = '<span class="text-emerald-600"><i class="fa-regular fa-circle"></i> 可以</span>';
+                } else {
+                    tdUser.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-xmark"></i> 無法</span>';
+                }
+
+                const tdAns = document.createElement('td');
+                tdAns.className = "p-3 text-center font-bold text-slate-900";
+                if (q.ans === true) {
+                    tdAns.innerHTML = '<span class="text-emerald-600"><i class="fa-regular fa-circle"></i> 可以</span>';
+                } else {
+                    tdAns.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-xmark"></i> 無法</span>';
+                }
+
+                tr.appendChild(tdIndex);
+                tr.appendChild(tdSides);
+                tr.appendChild(tdUser);
+                tr.appendChild(tdAns);
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // 渲染及構造排行榜下拉選單
+        function renderLeaderboard(limitStr) {
+            const list = leaderboardData[limitStr] || [];
+
+            // 1. 偵測並擷取所有獨立的班級 (過濾掉舊版的無班級)
+            const uniqueClasses = [...new Set(list.map(item => item.class).filter(c => c && c !== "無班級"))];
+            uniqueClasses.sort(); // 字母及班級由小到大排序
+
+            // 2. 重構班級篩選下拉選單的選項
+            classFilterSelect.innerHTML = '';
+
+            // 永駐選項：全部班級
+            const optAll = document.createElement('option');
+            optAll.value = "ALL";
+            optAll.textContent = "全部班級";
+            classFilterSelect.appendChild(optAll);
+
+            // 依序列出歷史包含的班級
+            uniqueClasses.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = `${c} 班`;
+                classFilterSelect.appendChild(opt);
+            });
+
+            // 智慧相容：如果當前指定的班級目前在該難度沒有任何歷史資料（例如新創立班級的第一個挑戰者要點選排行榜）
+            // 我們仍動態附加該班級，以便玩家可以點選並觀看其空白排行榜或即時排名。
+            if (currentClassFilter !== "ALL" && !uniqueClasses.includes(currentClassFilter)) {
+                const optCur = document.createElement('option');
+                optCur.value = currentClassFilter;
+                optCur.textContent = `${currentClassFilter} 班 (尚無資料)`;
+                classFilterSelect.appendChild(optCur);
+            }
+
+            // 將下拉選單選定至當前設定的過濾值
+            classFilterSelect.value = currentClassFilter;
+
+            // 3. 執行資料篩選
+            let filteredList = [...list];
+            if (currentClassFilter !== "ALL") {
+                filteredList = filteredList.filter(item => item.class === currentClassFilter);
+            }
+
+            // 4. 清除表格並動態繪製 rows
+            leaderboardTableBody.innerHTML = '';
+
+            if (filteredList.length === 0) {
+                const label = currentClassFilter === "ALL" ? "" : `在 ${currentClassFilter} 班`;
+                leaderboardTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-8 text-center text-slate-400 font-bold">
+                            <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
+                            目前${label}在 ${parseInt(limitStr, 10) / 1000}秒 限時下尚無資料
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredList.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-100 text-slate-700 hover:bg-slate-50";
+
+                // 冠亞季軍精美徽章
+                let rankBadge = '';
+                if (index === 0) {
+                    rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-black"><i class="fa-solid fa-crown text-[10px] mr-0.5"></i>1</span>';
+                } else if (index === 1) {
+                    rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-black">2</span>';
+                } else if (index === 2) {
+                    rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600/10 text-amber-800 font-black">3</span>';
+                } else {
+                    rankBadge = `<span class="font-bold text-slate-400">${index + 1}</span>`;
+                }
+
+                // 確保顯示的座號符合 2 位數格式
+                let displaySeat = item.seat;
+                if (/^\d+$/.test(displaySeat)) {
+                    displaySeat = displaySeat.padStart(2, '0');
+                }
+
+                const displayClassSeat = item.class === "無班級" ? `${displaySeat} 號` : `${item.class} 班 ${displaySeat} 號`;
+
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-bold">${rankBadge}</td>
+                    <td class="p-3 font-bold text-slate-800">${displayClassSeat}</td>
+                    <td class="p-3 text-center font-black text-emerald-600">${item.score} <span class="text-xs text-slate-400 font-normal">分</span></td>
+                    <td class="p-3 text-center font-bold text-slate-600">${(item.totalTime / 1000).toFixed(1)} <span class="text-xs text-slate-400 font-normal">秒</span></td>
+                `;
+                leaderboardTableBody.appendChild(tr);
+            });
+        }
+
+        // 點擊彈窗外側自動關閉
+        leaderboardModal.addEventListener('click', (e) => {
+            if (e.target === leaderboardModal) {
+                leaderboardModal.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
